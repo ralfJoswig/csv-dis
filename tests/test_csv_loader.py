@@ -126,6 +126,21 @@ def test_load_short_and_long_rows(tmp_path: Path) -> None:
     assert any("mehr Felder" in warning for warning in result.warnings)
 
 
+def test_load_unbalanced_quotes_reads_without_quoting(tmp_path: Path) -> None:
+    # SAP-Export mit abgeschnittenem Text: das schließende Anführungszeichen fehlt.
+    path = write_text(
+        tmp_path, "sap.csv", 'a|b|c\n1|"abgeschnitten|x\n2|ok|y\n3|u|v|w\n'
+    )
+    result = load_csv(path)
+    assert result.frame.to_dicts() == [
+        {"a": "1", "b": '"abgeschnitten', "c": "x"},
+        {"a": "2", "b": "ok", "c": "y"},
+        {"a": "3", "b": "u", "c": "v"},
+    ]
+    assert any("nicht paarig" in warning for warning in result.warnings)
+    assert any("mehr Felder" in warning for warning in result.warnings)
+
+
 def test_load_normalizes_headers(tmp_path: Path) -> None:
     path = write_text(tmp_path, "headers.csv", "a;a;;c\n1;2;3;4\n")
     result = load_csv(path)

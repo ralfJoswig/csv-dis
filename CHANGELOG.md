@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen an `csv-dis`. Neueste Einträge oben, je Version ein Abschnitt.
 
+## [Unveröffentlicht] – 2026-11-17
+
+- Loader: Dateien mit unpaarigen Anführungszeichen (z. B. SAP-Exporte mit abgeschnittenen Texten wie `|"DN visitor's chair, … W 440 x D|`) brachen mit „CSV malformed: expected … rows, actual … rows“ ab. Schlägt das Lesen mit Quoting fehl, wird jetzt ohne Quoting erneut gelesen (Anführungszeichen bleiben als Text erhalten, jede Zeile ist ein Datensatz) und eine Warnung angezeigt. Test `test_load_unbalanced_quotes_reads_without_quoting`; geprüft mit einer realen ACDOCA-Exportdatei (1,3 GB, 8.774.056 Zeilen, ca. 8 s). `dist\csv-dis\csv-dis.exe` neu gebaut; die Datei öffnet darin mit beiden Hinweisen (manuell geprüft).
+
 ## [Unveröffentlicht] – 2026-11-05
 
 - Verzeichnis als Git-Repository initialisiert (Branch `main`, Remote `origin` → https://github.com/ralfJoswig/csv-dis); Commit enthält den Stand von 1.1.0 und wurde gepusht.

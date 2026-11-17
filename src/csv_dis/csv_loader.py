@@ -181,28 +181,30 @@ def _load_csv(
 
     with _utf8_source(path, info) as source:
         try:
-            frame = _read_frame(source, separator)
+            frame, read_warnings = _read_tolerant(source, separator, quote_char='"')
         except pl.exceptions.NoDataError:
             raise CsvLoadError("Die Datei ist leer.") from None
-        except pl.exceptions.ComputeError as exc:
-            if "more fields" not in str(exc).lower():
-                raise CsvLoadError(
-                    f"Die Datei konnte nicht als CSV gelesen werden: {exc}"
-                ) from exc
-            warnings.append(
-                "Mindestens eine Zeile hatte mehr Felder als die Kopfzeile; "
-                "überzählige Felder wurden verworfen."
-            )
+        except pl.exceptions.ComputeError:
+            # Meist unpaarige Anführungszeichen (z. B. abgeschnittene Texte aus
+            # SAP-Exporten): dann ohne Quoting lesen, Zeilenumbruch = Datensatzende.
             try:
-                frame = _read_frame(source, separator, truncate_ragged_lines=True)
+                frame, read_warnings = _read_tolerant(
+                    source, separator, quote_char=None
+                )
             except pl.exceptions.PolarsError as retry_exc:
                 raise CsvLoadError(
                     f"Die Datei konnte nicht als CSV gelesen werden: {retry_exc}"
                 ) from retry_exc
+            read_warnings.insert(
+                0,
+                "Die Anführungszeichen in der Datei sind nicht paarig; "
+                "sie wurden als normaler Text gelesen.",
+            )
         except pl.exceptions.PolarsError as exc:
             raise CsvLoadError(
                 f"Die Datei konnte nicht als CSV gelesen werden: {exc}"
             ) from exc
+        warnings.extend(read_warnings)
 
     names = normalize_column_names(frame.columns)
     if names != frame.columns:
@@ -225,10 +227,29 @@ def _read_sample(path: Path, info: EncodingInfo) -> str:
     return raw.decode(encoding, errors="replace")
 
 
+def _read_tolerant(
+    source: Path, separator: str, *, quote_char: str | None
+) -> tuple[pl.DataFrame, list[str]]:
+    """Liest die Datei; bei zu vielen Feldern erneut mit Abschneiden."""
+    try:
+        return _read_frame(source, separator, quote_char=quote_char), []
+    except pl.exceptions.ComputeError as exc:
+        if "more fields" not in str(exc).lower():
+            raise
+    frame = _read_frame(
+        source, separator, quote_char=quote_char, truncate_ragged_lines=True
+    )
+    return frame, [
+        "Mindestens eine Zeile hatte mehr Felder als die Kopfzeile; "
+        "überzählige Felder wurden verworfen."
+    ]
+
+
 def _read_frame(
     source: Path,
     separator: str,
     *,
+    quote_char: str | None = '"',
     truncate_ragged_lines: bool = False,
 ) -> pl.DataFrame:
     return pl.read_csv(
@@ -237,7 +258,7 @@ def _read_frame(
         has_header=True,
         infer_schema_length=0,
         null_values=[""],
-        quote_char='"',
+        quote_char=quote_char,
         truncate_ragged_lines=truncate_ragged_lines,
         raise_if_empty=True,
     )
