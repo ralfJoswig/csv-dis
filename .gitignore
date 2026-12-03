@@ -8,3 +8,5 @@ dist/
 .coverage
 csv_dis.cmd
 start.cmd
+start-claude.bat
+start-claude.ps1
