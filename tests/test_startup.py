@@ -74,9 +74,7 @@ def test_startup_waits_for_splash_before_opening_file(
         def open_path(self, opened: Path) -> None:
             events.append((f"open:{opened.name}", time.monotonic() - start))
 
-    monkeypatch.setattr(
-        app_module, "create_splash", lambda version: FakeSplash(version)
-    )
+    monkeypatch.setattr(app_module, "create_splash", lambda version: FakeSplash(version))
     monkeypatch.setattr(app_module, "MainWindow", FakeWindow)
     monkeypatch.setattr(app_module, "QApplication", lambda args: _AppProxy(app))
 

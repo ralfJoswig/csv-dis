@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from .about_dialog import AboutDialog
 from .column_types import ColumnType, detect_column_types
 from .csv_loader import (
     CsvLoadError,
@@ -38,7 +39,6 @@ from .csv_loader import (
     encoding_label,
     load_csv,
 )
-from .about_dialog import AboutDialog
 from .filter_dialog import FilterDialog
 from .header import FilterHeader
 from .model import CsvTableModel
@@ -87,9 +87,7 @@ class _QueryTask(QRunnable):
         if self._cancel.is_set():
             return
         try:
-            result = apply_query(
-                self._frame, self._types, self._filters, self._sort
-            )
+            result = apply_query(self._frame, self._types, self._filters, self._sort)
         except QueryError as exc:
             if not self._cancel.is_set():
                 self._signals.done.emit(self._generation, None, str(exc))
@@ -215,9 +213,7 @@ class _LoadTask(QRunnable):
             return
         if self._cancel.is_set():
             return
-        self._signals.done.emit(
-            self._generation, _Loaded(self._path, result, types), None
-        )
+        self._signals.done.emit(self._generation, _Loaded(self._path, result, types), None)
 
 
 class MainWindow(QMainWindow):
@@ -297,9 +293,7 @@ class MainWindow(QMainWindow):
         self.table.setSortingEnabled(False)
         self.table.setWordWrap(False)
         self.table.setTextElideMode(Qt.TextElideMode.ElideRight)
-        self.table.setSelectionBehavior(
-            QAbstractItemView.SelectionBehavior.SelectItems
-        )
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
         self.table.verticalHeader().setDefaultSectionSize(22)
         self.table.setHorizontalHeader(FilterHeader(self.table))
         self.table.horizontalHeader().setDefaultSectionSize(140)
@@ -390,10 +384,7 @@ class MainWindow(QMainWindow):
         event.acceptProposedAction()
         self.open_path(paths[0])
         if len(paths) > 1:
-            message = (
-                f"Nur die erste Datei wurde geöffnet; "
-                f"{len(paths) - 1} weitere ignoriert."
-            )
+            message = f"Nur die erste Datei wurde geöffnet; {len(paths) - 1} weitere ignoriert."
             self._pending_notice = message
             self.statusBar().showMessage(message, 5000)
             QTimer.singleShot(5000, self._update_status)
@@ -447,9 +438,7 @@ class MainWindow(QMainWindow):
             self._load_cancel.set()
         self._close_progress()
 
-        progress = QProgressDialog(
-            "Datei wird geladen…", "Abbrechen", 0, 0, self
-        )
+        progress = QProgressDialog("Datei wird geladen…", "Abbrechen", 0, 0, self)
         progress.setWindowTitle("CSV-Datei öffnen")
         progress.setWindowModality(Qt.WindowModality.NonModal)
         progress.setMinimumDuration(0)
@@ -466,11 +455,7 @@ class MainWindow(QMainWindow):
         signals = _LoadSignals()
         signals.done.connect(self._load_done)
         self._load_signals = signals
-        self._pool.start(
-            _LoadTask(
-                generation, path, delimiter, encoding, token, signals
-            )
-        )
+        self._pool.start(_LoadTask(generation, path, delimiter, encoding, token, signals))
 
     def _cancel_load(self, token: threading.Event) -> None:
         token.set()
@@ -485,17 +470,13 @@ class MainWindow(QMainWindow):
         progress.close()
         progress.deleteLater()
 
-    def _load_done(
-        self, generation: int, payload: _Loaded | None, error: str | None
-    ) -> None:
+    def _load_done(self, generation: int, payload: _Loaded | None, error: str | None) -> None:
         if generation != self._load_generation:
             return
         self._close_progress()
         if error is not None:
             self._pending_notice = None
-            QMessageBox.critical(
-                self, "Datei konnte nicht geöffnet werden", error
-            )
+            QMessageBox.critical(self, "Datei konnte nicht geöffnet werden", error)
             return
         if payload is None:
             return
@@ -508,10 +489,7 @@ class MainWindow(QMainWindow):
         self._filters.clear()
         self._sort = None
         self._hidden.clear()
-        self._file_info = (
-            f"Trennzeichen {delimiter_label(result.delimiter)} · "
-            f"{encoding_label(result.encoding)}"
-        )
+        self._file_info = f"Trennzeichen {delimiter_label(result.delimiter)} · {encoding_label(result.encoding)}"
         self._path = loaded.path
         self._delimiter = result.delimiter
         self._encoding = result.encoding.encoding
@@ -526,21 +504,13 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(notice, 5000)
             QTimer.singleShot(5000, self._update_status)
         if result.warnings:
-            QMessageBox.warning(
-                self, "Hinweise beim Laden", "\n".join(result.warnings)
-            )
+            QMessageBox.warning(self, "Hinweise beim Laden", "\n".join(result.warnings))
 
     def correct_parser(self) -> None:
         """Öffnet den Dialog und lädt die aktuelle Datei mit den neuen Werten."""
-        if (
-            self._path is None
-            or self._delimiter is None
-            or self._encoding is None
-        ):
+        if self._path is None or self._delimiter is None or self._encoding is None:
             return
-        dialog = ParserDialog(
-            self._path, self._delimiter, self._encoding, self
-        )
+        dialog = ParserDialog(self._path, self._delimiter, self._encoding, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         self.open_path(
@@ -591,9 +561,7 @@ class MainWindow(QMainWindow):
             )
         )
 
-    def _search_done(
-        self, generation: int, hits: SearchHits | None, error: str | None
-    ) -> None:
+    def _search_done(self, generation: int, hits: SearchHits | None, error: str | None) -> None:
         if generation != self._search_generation:
             return
         if error is not None:
@@ -622,11 +590,7 @@ class MainWindow(QMainWindow):
             model.set_search_hits(self._hits, self._current_row())
 
     def _current_row(self) -> int | None:
-        if (
-            self._hits is None
-            or self._hit_index < 0
-            or self._hit_index >= self._hits.count
-        ):
+        if self._hits is None or self._hit_index < 0 or self._hit_index >= self._hits.count:
             return None
         return self._hits.row_at(self._hit_index)
 
@@ -645,9 +609,7 @@ class MainWindow(QMainWindow):
             self.search_bar.set_counter("0 Treffer")
             self.search_bar.set_navigation_enabled(False)
             return
-        self.search_bar.set_counter(
-            f"{self._hit_index + 1} von {count} Treffern"
-        )
+        self.search_bar.set_counter(f"{self._hit_index + 1} von {count} Treffern")
         self.search_bar.set_navigation_enabled(True)
 
     def _navigate_hit(self, step: int) -> None:
@@ -690,11 +652,7 @@ class MainWindow(QMainWindow):
     def _visible_columns(self) -> list[str]:
         if self._view_frame is None:
             return []
-        return [
-            column
-            for column in self._view_frame.columns
-            if column not in self._hidden
-        ]
+        return [column for column in self._view_frame.columns if column not in self._hidden]
 
     def _reset_search(self) -> None:
         self._search_timer.stop()
@@ -753,11 +711,7 @@ class MainWindow(QMainWindow):
         """Ersetzt den Filter derselben Spalte (ein Filter pro Spalte)."""
         if self._full_frame is None or active.column not in self._full_frame.columns:
             return
-        self._filters = [
-            existing
-            for existing in self._filters
-            if existing.column != active.column
-        ]
+        self._filters = [existing for existing in self._filters if existing.column != active.column]
         self._filters.append(active)
         self._schedule_query()
 
@@ -791,16 +745,10 @@ class MainWindow(QMainWindow):
         if self._full_frame is None or column not in self._full_frame.columns:
             return
         current = next(
-            (
-                active
-                for active in reversed(self._filters)
-                if active.column == column
-            ),
+            (active for active in reversed(self._filters) if active.column == column),
             None,
         )
-        dialog = FilterDialog(
-            column, self._types.get(column, ColumnType.TEXT), current, self
-        )
+        dialog = FilterDialog(column, self._types.get(column, ColumnType.TEXT), current, self)
         if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         chosen = dialog.result_filter()
@@ -839,15 +787,11 @@ class MainWindow(QMainWindow):
         )
         self._pool.start(task)
 
-    def _query_done(
-        self, generation: int, frame: pl.DataFrame | None, error: str | None
-    ) -> None:
+    def _query_done(self, generation: int, frame: pl.DataFrame | None, error: str | None) -> None:
         if generation != self._generation:
             return
         if error is not None:
-            self.statusBar().showMessage(
-                f"Filter konnte nicht angewendet werden: {error}", 8000
-            )
+            self.statusBar().showMessage(f"Filter konnte nicht angewendet werden: {error}", 8000)
             return
         if frame is None:
             return
@@ -870,9 +814,7 @@ class MainWindow(QMainWindow):
                 self._sort,
             )
         except QueryError as exc:
-            self.statusBar().showMessage(
-                f"Filter konnte nicht angewendet werden: {exc}", 8000
-            )
+            self.statusBar().showMessage(f"Filter konnte nicht angewendet werden: {exc}", 8000)
             return
         self._apply_view()
 
@@ -894,11 +836,7 @@ class MainWindow(QMainWindow):
         self._apply_hidden()
         self._apply_sort_indicator()
         self.table.horizontalHeader().set_filtered_sections(
-            {
-                section
-                for section, name in enumerate(self._view_frame.columns)
-                if name in filtered
-            }
+            {section for section, name in enumerate(self._view_frame.columns) if name in filtered}
         )
         self._rebuild_filter_bar()
         self._update_status()
@@ -909,9 +847,7 @@ class MainWindow(QMainWindow):
         if model is None:
             return
         for section in range(model.columnCount()):
-            self.table.setColumnHidden(
-                section, model.column_name(section) in self._hidden
-            )
+            self.table.setColumnHidden(section, model.column_name(section) in self._hidden)
         self._update_status()
 
     def _apply_sort_indicator(self) -> None:
@@ -920,18 +856,12 @@ class MainWindow(QMainWindow):
         if self._sort is None or model is None:
             header.setSortIndicatorShown(False)
             return
-        columns = [
-            model.column_name(section) for section in range(model.columnCount())
-        ]
+        columns = [model.column_name(section) for section in range(model.columnCount())]
         if self._sort.column not in columns:
             header.setSortIndicatorShown(False)
             return
         section = columns.index(self._sort.column)
-        order = (
-            Qt.SortOrder.DescendingOrder
-            if self._sort.descending
-            else Qt.SortOrder.AscendingOrder
-        )
+        order = Qt.SortOrder.DescendingOrder if self._sort.descending else Qt.SortOrder.AscendingOrder
         header.setSortIndicatorShown(True)
         header.setSortIndicator(section, order)
 
@@ -952,9 +882,7 @@ class MainWindow(QMainWindow):
             chip.setObjectName("filter_chip")
             chip.setToolTip("Filter entfernen")
             chip.setFlat(True)
-            chip.clicked.connect(
-                lambda _checked=False, entry=active: self.remove_filter(entry)
-            )
+            chip.clicked.connect(lambda _checked=False, entry=active: self.remove_filter(entry))
             self._filter_layout.addWidget(chip)
 
         remove_all = QPushButton("Alle entfernen", self.filter_bar)
@@ -968,14 +896,9 @@ class MainWindow(QMainWindow):
 
     def _update_status(self) -> None:
         if self._full_frame is None or self._view_frame is None:
-            self.statusBar().showMessage(
-                "Keine Datei geöffnet. Datei hierher ziehen oder über "
-                "Datei > Öffnen… laden."
-            )
+            self.statusBar().showMessage("Keine Datei geöffnet. Datei hierher ziehen oder über Datei > Öffnen… laden.")
             return
-        parts = [
-            f"{self._view_frame.height} von {self._full_frame.height} Zeilen"
-        ]
+        parts = [f"{self._view_frame.height} von {self._full_frame.height} Zeilen"]
         if self._hidden and len(self._hidden) >= self._full_frame.width:
             parts.append("Alle Spalten sind ausgeblendet")
         if self._file_info:
@@ -1044,18 +967,12 @@ class MainWindow(QMainWindow):
             action = columns_menu.addAction(column)
             action.setCheckable(True)
             action.setChecked(column not in self._hidden)
-            action.toggled.connect(
-                lambda checked, name=column: self.set_column_visible(
-                    name, checked
-                )
-            )
+            action.toggled.connect(lambda checked, name=column: self.set_column_visible(name, checked))
 
         menu.exec(header.mapToGlobal(position))
 
     def _remove_column_filter(self, column: str) -> None:
-        remaining = [
-            active for active in self._filters if active.column != column
-        ]
+        remaining = [active for active in self._filters if active.column != column]
         if len(remaining) == len(self._filters):
             return
         self._filters = remaining

@@ -55,9 +55,7 @@ class FilterHeader(QHeaderView):
             rect = self.icon_rect(section)
             if rect.right() < 0 or rect.left() > self.viewport().width():
                 continue
-            self._draw_funnel(
-                painter, rect, active if section in self._filtered else inactive
-            )
+            self._draw_funnel(painter, rect, active if section in self._filtered else inactive)
         painter.end()
 
     @staticmethod

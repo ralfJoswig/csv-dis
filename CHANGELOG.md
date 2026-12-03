@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an `csv-dis`. Neueste Einträge oben, je Version ein Abschnitt.
 
+## [Unveröffentlicht] – 2026-12-03
+
+- `CLAUDE.md` aus `AGENTS.md` abgeleitet (Gegenstand, Referenzen, Befehle, Verifikation, Sitzungsprotokoll); Abweichungen von den PySpace-Konventionen darin dokumentiert (GitHub-Remote, ADRs in `docs/adr/`). `AGENTS.md` unverändert.
+- ruff eingeführt: `pyproject.toml` mit `ruff>=0.6` in `dev` und Konfiguration wie in der PySpace-Vorlage (Zeilenlänge 120, Regeln E, F, W, I, B, UP; `QModelIndex` als unveränderlicher Default-Aufruf). Code einmalig mit `ruff format` formatiert (24 Dateien) und Befunde behoben: Importe sortiert bzw. ungenutzte entfernt, `ColumnType` und `FilterOperator` auf `StrEnum` umgestellt, `zip(..., strict=True)` im Loader, `_app` in `tools/make_icon.py`. ruff check/format grün, pytest 121 grün.
+
 ## [Unveröffentlicht] – 2026-11-17
 
 - Loader: Dateien mit unpaarigen Anführungszeichen (z. B. SAP-Exporte mit abgeschnittenen Texten wie `|"DN visitor's chair, … W 440 x D|`) brachen mit „CSV malformed: expected … rows, actual … rows“ ab. Schlägt das Lesen mit Quoting fehl, wird jetzt ohne Quoting erneut gelesen (Anführungszeichen bleiben als Text erhalten, jede Zeile ist ein Datensatz) und eine Warnung angezeigt. Test `test_load_unbalanced_quotes_reads_without_quoting`; geprüft mit einer realen ACDOCA-Exportdatei (1,3 GB, 8.774.056 Zeilen, ca. 8 s). `dist\csv-dis\csv-dis.exe` neu gebaut; die Datei öffnet darin mit beiden Hinweisen (manuell geprüft).

@@ -100,9 +100,7 @@ def test_drag_rejects_directory(app: QApplication, tmp_path: Path) -> None:
     window.close()
 
 
-def test_drop_opens_first_of_multiple_files(
-    app: QApplication, tmp_path: Path
-) -> None:
+def test_drop_opens_first_of_multiple_files(app: QApplication, tmp_path: Path) -> None:
     first = _csv(tmp_path / "first.csv", "1")
     second = _csv(tmp_path / "second.csv", "9")
     mime = _mime([first, second])

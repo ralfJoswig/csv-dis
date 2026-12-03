@@ -22,11 +22,7 @@ def app() -> QApplication:
 def window(app: QApplication, tmp_path: Path) -> MainWindow:
     path = tmp_path / "daten.csv"
     path.write_text(
-        "name;preis;datum\n"
-        "Apfel;1.5;2024-01-01\n"
-        "birne;2;2024-01-02 10:00\n"
-        "Äpfel;10;2024-01-03\n"
-        ";3;2024-01-04\n",
+        "name;preis;datum\nApfel;1.5;2024-01-01\nbirne;2;2024-01-02 10:00\nÄpfel;10;2024-01-03\n;3;2024-01-04\n",
         encoding="utf-8",
     )
     window = MainWindow()
@@ -43,13 +39,9 @@ def _rows(window: MainWindow) -> list[str]:
 def test_status_and_detected_types(window: MainWindow) -> None:
     assert "4 von 4 Zeilen" in window.statusBar().currentMessage()
     model = window.table.model()
-    tooltip = model.headerData(
-        1, Qt.Orientation.Horizontal, Qt.ItemDataRole.ToolTipRole
-    )
+    tooltip = model.headerData(1, Qt.Orientation.Horizontal, Qt.ItemDataRole.ToolTipRole)
     assert "Zahl" in tooltip
-    tooltip = model.headerData(
-        2, Qt.Orientation.Horizontal, Qt.ItemDataRole.ToolTipRole
-    )
+    tooltip = model.headerData(2, Qt.Orientation.Horizontal, Qt.ItemDataRole.ToolTipRole)
     assert "Datum" in tooltip
 
 
@@ -61,9 +53,7 @@ def test_filter_updates_rows_and_status(window: MainWindow) -> None:
     assert "1 von 4 Zeilen" in window.statusBar().currentMessage()
 
     model = window.table.model()
-    header = model.headerData(
-        0, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole
-    )
+    header = model.headerData(0, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole)
     assert "▾" in header
 
 
@@ -81,9 +71,7 @@ def test_filter_chips_remove_individually_and_all(window: MainWindow) -> None:
     window.apply_now()
     assert _rows(window) == ["Apfel", "birne", "Äpfel", ""]
 
-    remove_all = window.filter_bar.findChild(
-        QPushButton, "remove_all_filters"
-    )
+    remove_all = window.filter_bar.findChild(QPushButton, "remove_all_filters")
     assert remove_all is not None
     remove_all.click()
     window.apply_now()
@@ -133,9 +121,7 @@ def test_live_filter_runs_after_delay(window: MainWindow) -> None:
     assert _rows(window) == ["Apfel"]
 
 
-def test_filter_icon_opens_dialog(
-    window: MainWindow, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_filter_icon_opens_dialog(window: MainWindow, monkeypatch: pytest.MonkeyPatch) -> None:
     window.resize(900, 400)
     window.show()
     QTest.qWait(20)
@@ -145,9 +131,7 @@ def test_filter_icon_opens_dialog(
 
     header = window.table.horizontalHeader()
     position = header.icon_rect(1).center()
-    QTest.mouseClick(
-        header.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(position)
-    )
+    QTest.mouseClick(header.viewport(), Qt.MouseButton.LeftButton, pos=QPoint(position))
 
     assert opened == ["preis"]
     assert window._sort is None
@@ -172,6 +156,4 @@ def test_dialog_rejects_invalid_number(window: MainWindow) -> None:
 
     dialog.value_edit.setText("2")
     dialog.accept()
-    assert dialog.result_filter() == Filter(
-        "preis", FilterOperator.EQUALS, "2"
-    )
+    assert dialog.result_filter() == Filter("preis", FilterOperator.EQUALS, "2")

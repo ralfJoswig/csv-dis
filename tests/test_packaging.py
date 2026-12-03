@@ -78,17 +78,13 @@ def test_app_user_model_id_is_set() -> None:
 
     def get() -> str:
         value = ctypes.c_wchar_p()
-        assert (
-            shell32.GetCurrentProcessExplicitAppUserModelID(ctypes.byref(value)) == 0
-        )
+        assert shell32.GetCurrentProcessExplicitAppUserModelID(ctypes.byref(value)) == 0
         return value.value or ""
 
     assert get() == APP_USER_MODEL_ID
 
 
-@pytest.mark.skipif(
-    not _EXE.exists(), reason="dist/csv-dis/csv-dis.exe ist nicht gebaut"
-)
+@pytest.mark.skipif(not _EXE.exists(), reason="dist/csv-dis/csv-dis.exe ist nicht gebaut")
 def test_built_executable_is_gui_with_icons() -> None:
     data = _EXE.read_bytes()
     header = struct.unpack_from("<I", data, 0x3C)[0]

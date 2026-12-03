@@ -37,10 +37,7 @@ class ParserDialog(QDialog):
         self.setModal(True)
 
         title = QLabel(f"<b>{path.name}</b>")
-        hint = QLabel(
-            "Nach dem Neuladen werden Filter, Sortierung und ausgeblendete "
-            "Spalten zurückgesetzt."
-        )
+        hint = QLabel("Nach dem Neuladen werden Filter, Sortierung und ausgeblendete Spalten zurückgesetzt.")
         hint.setWordWrap(True)
         hint.setStyleSheet("color: palette(mid);")
 
@@ -48,28 +45,20 @@ class ParserDialog(QDialog):
         self.delimiter_combo.setObjectName("delimiter_combo")
         for value in SUPPORTED_DELIMITERS:
             self.delimiter_combo.addItem(delimiter_label(value), value)
-        self.delimiter_combo.setCurrentIndex(
-            max(0, self.delimiter_combo.findData(delimiter))
-        )
+        self.delimiter_combo.setCurrentIndex(max(0, self.delimiter_combo.findData(delimiter)))
 
         self.encoding_combo = QComboBox()
         self.encoding_combo.setObjectName("encoding_combo")
         for value in SUPPORTED_ENCODINGS:
-            self.encoding_combo.addItem(
-                encoding_label(EncodingInfo(value)), value
-            )
-        self.encoding_combo.setCurrentIndex(
-            max(0, self.encoding_combo.findData(encoding))
-        )
+            self.encoding_combo.addItem(encoding_label(EncodingInfo(value)), value)
+        self.encoding_combo.setCurrentIndex(max(0, self.encoding_combo.findData(encoding)))
 
         form = QFormLayout()
         form.addRow("Trennzeichen", self.delimiter_combo)
         form.addRow("Encoding", self.encoding_combo)
 
         buttons = QDialogButtonBox()
-        reload_button = buttons.addButton(
-            "Neu laden", QDialogButtonBox.ButtonRole.AcceptRole
-        )
+        reload_button = buttons.addButton("Neu laden", QDialogButtonBox.ButtonRole.AcceptRole)
         reload_button.setDefault(True)
         buttons.addButton("Abbrechen", QDialogButtonBox.ButtonRole.RejectRole)
         buttons.accepted.connect(self.accept)

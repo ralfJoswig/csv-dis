@@ -36,9 +36,7 @@ def main() -> int:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8", newline="") as handle:
-        handle.write(
-            ";".join(f"spalte_{index + 1}" for index in range(args.columns)) + "\n"
-        )
+        handle.write(";".join(f"spalte_{index + 1}" for index in range(args.columns)) + "\n")
         for row in range(args.rows):
             handle.write(";".join(build_row(row, args.columns)) + "\n")
 

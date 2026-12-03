@@ -46,9 +46,7 @@ class CsvTableModel(QAbstractTableModel):
     def frame(self) -> pl.DataFrame:
         return self._frame
 
-    def set_search_hits(
-        self, hits: SearchHits | None, current_row: int | None = None
-    ) -> None:
+    def set_search_hits(self, hits: SearchHits | None, current_row: int | None = None) -> None:
         self._hits = hits
         self._current_row = current_row
         if self.columnCount() == 0 or self.rowCount() == 0:

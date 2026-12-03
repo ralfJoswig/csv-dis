@@ -7,9 +7,8 @@ import struct
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QBuffer, QIODevice, QRectF, Qt
+from PyQt6.QtCore import QBuffer, QIODevice, QPointF, QRectF, Qt
 from PyQt6.QtGui import QColor, QGuiApplication, QImage, QPainter, QPen, QPolygonF
-from PyQt6.QtCore import QPointF
 
 SIZES = (16, 24, 32, 48, 64, 128, 256)
 
@@ -21,9 +20,7 @@ _ACCENT = QColor("#f2b134")
 
 def _render(size: int, supersample: int = 4) -> QImage:
     scale = size * supersample
-    image = QImage(
-        scale, scale, QImage.Format.Format_ARGB32_Premultiplied
-    )
+    image = QImage(scale, scale, QImage.Format.Format_ARGB32_Premultiplied)
     image.fill(Qt.GlobalColor.transparent)
 
     painter = QPainter(image)
@@ -135,7 +132,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--preview", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    app = QGuiApplication.instance() or QGuiApplication([])
+    _app = QGuiApplication.instance() or QGuiApplication([])
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_bytes(build_icon())
     print(f"Icon geschrieben: {args.output}")

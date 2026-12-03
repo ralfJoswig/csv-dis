@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from importlib.metadata import PackageNotFoundError, version as package_version
+from importlib.metadata import PackageNotFoundError
+from importlib.metadata import version as package_version
 from platform import python_version
 
 import polars as pl
-from PyQt6.QtCore import PYQT_VERSION_STR, qVersion, Qt
+from PyQt6.QtCore import PYQT_VERSION_STR, Qt, qVersion
 from PyQt6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -27,9 +28,7 @@ _LICENSE = (
     "Dieses Programm steht unter der GNU General Public License v3.0 "
     "(GPLv3). Der vollständige Lizenztext liegt in der Datei LICENSE."
 )
-_NOTICES = (
-    "Die vollständigen Drittlizenztexte stehen in THIRD-PARTY-NOTICES.md."
-)
+_NOTICES = "Die vollständigen Drittlizenztexte stehen in THIRD-PARTY-NOTICES.md."
 
 
 def _pyqt_version() -> str:
@@ -99,41 +98,27 @@ class AboutDialog(QDialog):
         rows = library_rows()
         self.libraries = QTableWidget(len(rows), 3, self)
         self.libraries.setObjectName("about_libraries")
-        self.libraries.setHorizontalHeaderLabels(
-            ["Bibliothek", "Version", "Lizenz"]
-        )
+        self.libraries.setHorizontalHeaderLabels(["Bibliothek", "Version", "Lizenz"])
         self.libraries.verticalHeader().setVisible(False)
         self.libraries.setShowGrid(False)
-        self.libraries.setSelectionMode(
-            QAbstractItemView.SelectionMode.NoSelection
-        )
-        self.libraries.setEditTriggers(
-            QAbstractItemView.EditTrigger.NoEditTriggers
-        )
+        self.libraries.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        self.libraries.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         for row, values in enumerate(rows):
             for column, value in enumerate(values):
                 item = QTableWidgetItem(value)
                 item.setFlags(Qt.ItemFlag.ItemIsEnabled)
                 self.libraries.setItem(row, column, item)
         header_view = self.libraries.horizontalHeader()
-        header_view.setSectionResizeMode(
-            0, QHeaderView.ResizeMode.ResizeToContents
-        )
-        header_view.setSectionResizeMode(
-            1, QHeaderView.ResizeMode.ResizeToContents
-        )
+        header_view.setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header_view.setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
-        self.libraries.setFixedHeight(
-            header_view.sizeHint().height() + len(rows) * 30 + 4
-        )
+        self.libraries.setFixedHeight(header_view.sizeHint().height() + len(rows) * 30 + 4)
         layout.addWidget(self.libraries)
 
         notices = QLabel(_NOTICES, self)
         notices.setWordWrap(True)
         layout.addWidget(notices)
 
-        buttons = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok, parent=self
-        )
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok, parent=self)
         buttons.accepted.connect(self.accept)
         layout.addWidget(buttons)

@@ -1,6 +1,6 @@
 # Status
 
-Stand: 2026-11-17
+Stand: 2026-12-03
 
 Ausführliche Übergabe für die nächste Sitzung: `HANDOFF.md`.
 
@@ -12,6 +12,7 @@ Lokales Windows-Programm zur Anzeige **einer** CSV-Datei mit Filtern, Sortierung
 
 - Versionierung: Git-Repository auf Branch `main`, Remote `origin` → https://github.com/ralfJoswig/csv-dis, Stand von 1.1.0 gepusht (2026-11-05). `.gitignore` schließt `.venv/`, `build/`, `dist/` sowie die lokalen Startskripte `csv_dis.cmd` und `start.cmd` aus.
 - `README.md` (englisch) beschreibt Funktionen, Nicht-Ziele, Installation, Start, CSV-Unterstützung, Tastenkürzel, Build, Tests und Lizenz.
+- `CLAUDE.md` (aus `AGENTS.md` abgeleitet, 2026-12-03) enthält die projektspezifischen Regeln für Claude Code. ruff ist eingerichtet (`ruff check`/`ruff format --check` grün, 2026-12-03). Beides committet und nach `origin/main` gepusht.
 - Grundgerüst steht: `pyproject.toml`, `src/csv_dis`, lokale `.venv`, pytest.
 - CSV-Laden funktioniert: BOM, UTF-8/Windows-1252, Trennzeichen `; , Tab |`, RFC 4180 inklusive mehrzeiliger Felder, Kopfzeilen-Normalisierung, kurze Zeilen auffüllen, lange melden. Bei unpaarigen Anführungszeichen wird ohne Quoting neu gelesen und gewarnt (2026-11-17).
 - Öffnen läuft im Hintergrund: unbestimmte Fortschrittsanzeige mit „Abbrechen“, Fenster bleibt bedienbar. Eine neu geöffnete Datei ersetzt den laufenden Ladevorgang; veraltete Ergebnisse werden verworfen.
@@ -36,7 +37,7 @@ Lokales Windows-Programm zur Anzeige **einer** CSV-Datei mit Filtern, Sortierung
 - Paketierung (`tools/build_exe.py`, `tools/launcher.py`): PyInstaller baut `dist/csv-dis/csv-dis.exe` ohne Konsolenfenster mit eingebettetem Icon und dem Icon als Paketdatum; `LICENSE` und `THIRD-PARTY-NOTICES.md` werden daneben kopiert. Der Build-Ordner ist 251,5 MB groß (158 Dateien), die `.exe` allein 4,1 MB; er ist vollständig weiterzugeben.
 - Taskleiste: Die gepackte `.exe` zeigt in der Taskleiste das csv-dis-Icon (per Screenshot geprüft). Beim Start über `python -m csv_dis` zeigt Windows das Python-Host-Icon; das ist eine Eigenschaft ungepackter Skripte und der Grund für die Paketierung.
 - AppUserModelID `RalfJoswig.csv-dis` wird beim Start unter Windows gesetzt (`app.py`), damit Fenster und Taskleisten-Schaltfläche zusammengehören.
-- Tests: **120 grün**: 19 Loader, 5 GUI-Smoke, 5 GUI-Laden, 6 GUI-Parser, 7 Typen, 13 Abfrage, 10 GUI-Abfrage, 12 Suchlogik, 18 GUI-Suche, 5 „Über“, 3 Icon, 5 Splash, 1 Startablauf, 4 Version, 7 Paketierung. GUI offscreen.
+- Tests: **121 grün** (2026-12-03; davon 20 Loader seit 2026-11-17). Aufteilung Stand v2: 19 Loader, 5 GUI-Smoke, 5 GUI-Laden, 6 GUI-Parser, 7 Typen, 13 Abfrage, 10 GUI-Abfrage, 12 Suchlogik, 18 GUI-Suche, 5 „Über“, 3 Icon, 5 Splash, 1 Startablauf, 4 Version, 7 Paketierung. GUI offscreen.
 - Messungen v1 (unverändert): 1 Mio. × 5 Spalten (50,1 MB) laden 0,11 s, Typen 0,20 s, Filter+Sortierung 0,02 s; 300.000 × 30 Spalten (118,1 MB) laden 0,18 s, Typen 0,34 s, Filter+Sortierung 0,01 s.
 - Messung Suche mit derselben 1-Mio.-Datei: `search_frame` 46–129 ms je nach Begriff (1 Treffer: 99 ms, 3.999 Treffer: 96 ms, 1 Mio. Treffer: 46 ms). Im GUI-Pfad Ende-zu-Ende 310–328 ms inklusive 200 ms Eingabeverzögerung; während der Suche lief die Ereignisschleife weiter (23 Timer-Ticks à 10 ms), das Fenster blieb bedienbar.
 - Beide Beispieldateien laden korrekt (46 × 29 und 209 × 3). Suche auf beiden geprüft: zwei Begriffe aus verschiedenen Spalten derselben Zeile ergeben genau einen Treffer; ein nicht vorhandener Begriff ergibt „0 Treffer“.
@@ -101,6 +102,8 @@ Ergebnis: `dist\csv-dis\` mit `csv-dis.exe`, `LICENSE` und `THIRD-PARTY-NOTICES.
 ## Tests
 
 ```powershell
+.\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m ruff format --check .
 .\.venv\Scripts\python.exe -m pytest
 ```
 

@@ -56,9 +56,7 @@ class FilterDialog(QDialog):
         self.value_edit.setObjectName("value_edit")
         self.value_edit.returnPressed.connect(self.accept)
         if column_type is ColumnType.DATE:
-            self.value_edit.setPlaceholderText(
-                "YYYY-MM-DD oder YYYY-MM-DD HH:MM[:SS]"
-            )
+            self.value_edit.setPlaceholderText("YYYY-MM-DD oder YYYY-MM-DD HH:MM[:SS]")
         elif column_type is ColumnType.NUMBER:
             self.value_edit.setPlaceholderText("z. B. 12.5")
 
@@ -73,16 +71,10 @@ class FilterDialog(QDialog):
         form.addRow("Wert", self.value_edit)
 
         buttons = QDialogButtonBox()
-        apply_button = buttons.addButton(
-            "Anwenden", QDialogButtonBox.ButtonRole.AcceptRole
-        )
+        apply_button = buttons.addButton("Anwenden", QDialogButtonBox.ButtonRole.AcceptRole)
         apply_button.setDefault(True)
-        buttons.addButton(
-            "Abbrechen", QDialogButtonBox.ButtonRole.RejectRole
-        )
-        self.remove_button = buttons.addButton(
-            "Filter entfernen", QDialogButtonBox.ButtonRole.DestructiveRole
-        )
+        buttons.addButton("Abbrechen", QDialogButtonBox.ButtonRole.RejectRole)
+        self.remove_button = buttons.addButton("Filter entfernen", QDialogButtonBox.ButtonRole.DestructiveRole)
         self.remove_button.setObjectName("remove_button")
         self.remove_button.setEnabled(current is not None)
         buttons.accepted.connect(self.accept)

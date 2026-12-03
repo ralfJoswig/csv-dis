@@ -45,9 +45,7 @@ def test_parser_action_needs_a_file(window: MainWindow, tmp_path: Path) -> None:
     assert window._parser_action.isEnabled() is True
 
 
-def test_dialog_prefills_current_values(
-    window: MainWindow, tmp_path: Path
-) -> None:
+def test_dialog_prefills_current_values(window: MainWindow, tmp_path: Path) -> None:
     path = tmp_path / "a.csv"
     path.write_text("a;b\n1;2\n", encoding="utf-8")
     assert window.load_path(path) is True
@@ -56,19 +54,13 @@ def test_dialog_prefills_current_values(
     assert dialog.chosen_delimiter() == ";"
     assert dialog.chosen_encoding() == "utf-8"
 
-    dialog.delimiter_combo.setCurrentIndex(
-        dialog.delimiter_combo.findData(",")
-    )
-    dialog.encoding_combo.setCurrentIndex(
-        dialog.encoding_combo.findData("cp1252")
-    )
+    dialog.delimiter_combo.setCurrentIndex(dialog.delimiter_combo.findData(","))
+    dialog.encoding_combo.setCurrentIndex(dialog.encoding_combo.findData("cp1252"))
     assert dialog.chosen_delimiter() == ","
     assert dialog.chosen_encoding() == "cp1252"
 
 
-def test_forced_delimiter_reloads_and_resets_filters(
-    window: MainWindow, tmp_path: Path
-) -> None:
+def test_forced_delimiter_reloads_and_resets_filters(window: MainWindow, tmp_path: Path) -> None:
     path = _comma_file(tmp_path / "a.csv")
     assert window.load_path(path) is True
     assert window.table.model().columnCount() == 2
@@ -91,9 +83,7 @@ def test_forced_delimiter_reloads_and_resets_filters(
     assert window._encoding == "utf-8"
 
 
-def test_forced_delimiter_through_worker(
-    window: MainWindow, tmp_path: Path
-) -> None:
+def test_forced_delimiter_through_worker(window: MainWindow, tmp_path: Path) -> None:
     path = _comma_file(tmp_path / "a.csv")
     window.open_path(path, delimiter=";", encoding="utf-8")
 

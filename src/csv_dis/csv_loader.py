@@ -68,9 +68,7 @@ def detect_delimiter(sample: str) -> str:
     for delimiter in SUPPORTED_DELIMITERS:
         rows: list[list[str]] = []
         try:
-            for index, row in enumerate(
-                csv.reader(io.StringIO(sample), delimiter=delimiter)
-            ):
+            for index, row in enumerate(csv.reader(io.StringIO(sample), delimiter=delimiter)):
                 if index >= _SNIFF_ROWS:
                     break
                 if row and any(field.strip() for field in row):
@@ -170,14 +168,10 @@ def _load_csv(
     if delimiter is not None and len(delimiter) != 1:
         raise CsvLoadError("Das Trennzeichen muss genau ein Zeichen sein.")
 
-    separator = delimiter if delimiter is not None else detect_delimiter(
-        _read_sample(path, info)
-    )
+    separator = delimiter if delimiter is not None else detect_delimiter(_read_sample(path, info))
     warnings: list[str] = []
     if info.fallback:
-        warnings.append(
-            "Die Datei ist nicht gültig UTF-8 und wurde als Windows-1252 gelesen."
-        )
+        warnings.append("Die Datei ist nicht gültig UTF-8 und wurde als Windows-1252 gelesen.")
 
     with _utf8_source(path, info) as source:
         try:
@@ -188,27 +182,20 @@ def _load_csv(
             # Meist unpaarige Anführungszeichen (z. B. abgeschnittene Texte aus
             # SAP-Exporten): dann ohne Quoting lesen, Zeilenumbruch = Datensatzende.
             try:
-                frame, read_warnings = _read_tolerant(
-                    source, separator, quote_char=None
-                )
+                frame, read_warnings = _read_tolerant(source, separator, quote_char=None)
             except pl.exceptions.PolarsError as retry_exc:
-                raise CsvLoadError(
-                    f"Die Datei konnte nicht als CSV gelesen werden: {retry_exc}"
-                ) from retry_exc
+                raise CsvLoadError(f"Die Datei konnte nicht als CSV gelesen werden: {retry_exc}") from retry_exc
             read_warnings.insert(
                 0,
-                "Die Anführungszeichen in der Datei sind nicht paarig; "
-                "sie wurden als normaler Text gelesen.",
+                "Die Anführungszeichen in der Datei sind nicht paarig; sie wurden als normaler Text gelesen.",
             )
         except pl.exceptions.PolarsError as exc:
-            raise CsvLoadError(
-                f"Die Datei konnte nicht als CSV gelesen werden: {exc}"
-            ) from exc
+            raise CsvLoadError(f"Die Datei konnte nicht als CSV gelesen werden: {exc}") from exc
         warnings.extend(read_warnings)
 
     names = normalize_column_names(frame.columns)
     if names != frame.columns:
-        frame = frame.rename(dict(zip(frame.columns, names)))
+        frame = frame.rename(dict(zip(frame.columns, names, strict=True)))
 
     return LoadResult(
         frame=frame,
@@ -227,22 +214,15 @@ def _read_sample(path: Path, info: EncodingInfo) -> str:
     return raw.decode(encoding, errors="replace")
 
 
-def _read_tolerant(
-    source: Path, separator: str, *, quote_char: str | None
-) -> tuple[pl.DataFrame, list[str]]:
+def _read_tolerant(source: Path, separator: str, *, quote_char: str | None) -> tuple[pl.DataFrame, list[str]]:
     """Liest die Datei; bei zu vielen Feldern erneut mit Abschneiden."""
     try:
         return _read_frame(source, separator, quote_char=quote_char), []
     except pl.exceptions.ComputeError as exc:
         if "more fields" not in str(exc).lower():
             raise
-    frame = _read_frame(
-        source, separator, quote_char=quote_char, truncate_ragged_lines=True
-    )
-    return frame, [
-        "Mindestens eine Zeile hatte mehr Felder als die Kopfzeile; "
-        "überzählige Felder wurden verworfen."
-    ]
+    frame = _read_frame(source, separator, quote_char=quote_char, truncate_ragged_lines=True)
+    return frame, ["Mindestens eine Zeile hatte mehr Felder als die Kopfzeile; überzählige Felder wurden verworfen."]
 
 
 def _read_frame(

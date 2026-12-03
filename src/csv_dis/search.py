@@ -15,9 +15,7 @@ import polars as pl
 class SearchHits:
     """Treffer einer Suche, ausgerichtet auf die Zeilen der Ansicht."""
 
-    rows: pl.Series = field(
-        default_factory=lambda: pl.Series("zeile", [], dtype=pl.UInt32)
-    )
+    rows: pl.Series = field(default_factory=lambda: pl.Series("zeile", [], dtype=pl.UInt32))
     cells: dict[str, pl.Series] = field(default_factory=dict)
     terms: tuple[str, ...] = ()
 
@@ -46,9 +44,7 @@ def split_terms(text: str) -> tuple[str, ...]:
     return tuple(part for part in text.split() if part)
 
 
-def search_frame(
-    frame: pl.DataFrame, columns: list[str], text: str
-) -> SearchHits:
+def search_frame(frame: pl.DataFrame, columns: list[str], text: str) -> SearchHits:
     """Sucht in `columns` nach allen Begriffen aus `text` (UND, Zeilen)."""
     terms = split_terms(text)
     if not terms or not columns or frame.height == 0:
@@ -73,20 +69,13 @@ def search_frame(
         if cell_any is None:
             cell_any = part
         else:
-            cell_any = pl.DataFrame(
-                {column: cell_any[column] | part[column] for column in columns}
-            )
-        term_rows = part.select(
-            pl.any_horizontal(pl.all()).alias("__treffer")
-        )["__treffer"]
+            cell_any = pl.DataFrame({column: cell_any[column] | part[column] for column in columns})
+        term_rows = part.select(pl.any_horizontal(pl.all()).alias("__treffer"))["__treffer"]
         row_all = term_rows if row_all is None else row_all & term_rows
 
     if row_all is None or int(row_all.sum()) == 0 or cell_any is None:
         return SearchHits(terms=terms)
 
     rows = row_all.arg_true()
-    cells = {
-        column: (cell_any[column] & row_all).alias(column)
-        for column in columns
-    }
+    cells = {column: (cell_any[column] & row_all).alias(column) for column in columns}
     return SearchHits(rows=rows, cells=cells, terms=terms)

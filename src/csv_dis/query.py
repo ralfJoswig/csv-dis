@@ -9,23 +9,21 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 import polars as pl
 
 from .column_types import ColumnType
 
 _NUMBER_VALUE = re.compile(r"^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$")
-_DATE_VALUE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?$"
-)
+_DATE_VALUE = re.compile(r"^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}(?::\d{2})?)?$")
 
 
 class QueryError(Exception):
     """Ungültige Filtereingabe; die Meldung ist für den Benutzer gedacht."""
 
 
-class FilterOperator(str, Enum):
+class FilterOperator(StrEnum):
     CONTAINS = "contains"
     EQUALS = "equals"
     NOT_EQUALS = "not_equals"
@@ -113,12 +111,8 @@ def needs_value(operator: FilterOperator) -> bool:
 
 def filter_label(active: Filter) -> str:
     if not needs_value(active.operator):
-        return (
-            f"{active.column} {operator_label(active.operator)}"
-        )
-    return (
-        f"{active.column} {operator_label(active.operator)} {active.value}"
-    )
+        return f"{active.column} {operator_label(active.operator)}"
+    return f"{active.column} {operator_label(active.operator)} {active.value}"
 
 
 def apply_query(
@@ -139,9 +133,7 @@ def apply_query(
             )
         )
     if sort is not None:
-        result = sort_frame(
-            result, sort.column, _type_of(types, sort.column), sort.descending
-        )
+        result = sort_frame(result, sort.column, _type_of(types, sort.column), sort.descending)
     return result
 
 
@@ -154,8 +146,7 @@ def build_filter_expr(
     """Baut einen einzelnen Filterausdruck und prüft den Wert."""
     if operator not in OPERATORS_BY_TYPE[column_type]:
         raise QueryError(
-            f"Der Operator {operator_label(operator)} passt nicht zum "
-            f"Spaltentyp {_type_label(column_type)}."
+            f"Der Operator {operator_label(operator)} passt nicht zum Spaltentyp {_type_label(column_type)}."
         )
     if operator is FilterOperator.IS_EMPTY:
         return _is_empty(column)
@@ -209,9 +200,7 @@ def sort_frame(
 
     empty = _is_empty(column).alias("__leer")
     if column_type is ColumnType.NUMBER:
-        key = (
-            pl.col(column).cast(pl.Float64, strict=False).alias("__schluessel")
-        )
+        key = pl.col(column).cast(pl.Float64, strict=False).alias("__schluessel")
     elif column_type is ColumnType.DATE:
         key = _date_expr(column).alias("__schluessel")
     else:
@@ -238,10 +227,7 @@ def parse_number(value: str) -> float:
 def parse_date(value: str) -> datetime:
     text = value.strip()
     if not _DATE_VALUE.match(text):
-        raise QueryError(
-            f"„{value}“ ist kein gültiges Datum (YYYY-MM-DD oder "
-            "YYYY-MM-DD HH:MM[:SS])."
-        )
+        raise QueryError(f"„{value}“ ist kein gültiges Datum (YYYY-MM-DD oder YYYY-MM-DD HH:MM[:SS]).")
     try:
         return datetime.fromisoformat(text)
     except ValueError as exc:
@@ -270,12 +256,8 @@ def _date_expr(column: str) -> pl.Expr:
     text = pl.col(column)
     return pl.coalesce(
         [
-            text.str.strptime(
-                pl.Datetime, "%Y-%m-%d %H:%M:%S", strict=False
-            ),
-            (text + ":00").str.strptime(
-                pl.Datetime, "%Y-%m-%d %H:%M:%S", strict=False
-            ),
+            text.str.strptime(pl.Datetime, "%Y-%m-%d %H:%M:%S", strict=False),
+            (text + ":00").str.strptime(pl.Datetime, "%Y-%m-%d %H:%M:%S", strict=False),
             text.str.strptime(pl.Datetime, "%Y-%m-%d", strict=False),
         ]
     )

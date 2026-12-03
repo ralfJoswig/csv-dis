@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtCore import Qt, qVersion
+from PyQt6.QtCore import qVersion
 from PyQt6.QtWidgets import QApplication, QLabel
 
 from csv_dis import __version__

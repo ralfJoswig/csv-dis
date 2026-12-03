@@ -38,19 +38,14 @@ def _wait_until(predicate, timeout_ms: int = 5000) -> bool:
     return predicate()
 
 
-def test_open_path_loads_in_background(
-    window: MainWindow, tmp_path: Path
-) -> None:
+def test_open_path_loads_in_background(window: MainWindow, tmp_path: Path) -> None:
     path = _csv(tmp_path / "a.csv", "1")
 
     window.open_path(path)
 
     assert window._progress is not None
     assert window._progress.isHidden() is False
-    assert (
-        window._progress.windowModality()
-        is Qt.WindowModality.NonModal
-    )
+    assert window._progress.windowModality() is Qt.WindowModality.NonModal
     assert window.table.model() is None
 
     assert _wait_until(lambda: window.table.model() is not None)
@@ -61,9 +56,7 @@ def test_open_path_loads_in_background(
     assert "a.csv" in window.windowTitle()
 
 
-def test_second_open_replaces_first(
-    window: MainWindow, tmp_path: Path
-) -> None:
+def test_second_open_replaces_first(window: MainWindow, tmp_path: Path) -> None:
     first = _csv(tmp_path / "first.csv", "1")
     second = _csv(tmp_path / "second.csv", "9")
 

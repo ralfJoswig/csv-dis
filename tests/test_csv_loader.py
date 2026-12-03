@@ -35,9 +35,7 @@ def test_detect_delimiter() -> None:
 
 
 def test_detect_encoding_utf8_bom(tmp_path: Path) -> None:
-    path = write_bytes(
-        tmp_path, "bom.csv", codecs.BOM_UTF8 + "a;b\n1;2\n".encode()
-    )
+    path = write_bytes(tmp_path, "bom.csv", codecs.BOM_UTF8 + b"a;b\n1;2\n")
     info = detect_encoding(path)
     assert info.encoding == "utf-8-sig"
     assert info.bom is True
@@ -52,9 +50,7 @@ def test_detect_encoding_utf8(tmp_path: Path) -> None:
 
 
 def test_detect_encoding_cp1252(tmp_path: Path) -> None:
-    path = write_bytes(
-        tmp_path, "cp1252.csv", "a;b\nMüller;2\n".encode("cp1252")
-    )
+    path = write_bytes(tmp_path, "cp1252.csv", "a;b\nMüller;2\n".encode("cp1252"))
     info = detect_encoding(path)
     assert info.encoding == "cp1252"
     assert info.fallback is True
@@ -98,7 +94,6 @@ def test_load_crlf(tmp_path: Path) -> None:
     assert result.frame.to_dicts() == [{"a": "1", "b": "2"}]
 
 
-
 def test_load_tab(tmp_path: Path) -> None:
     path = write_text(tmp_path, "tab.csv", "a\tb\n1\t2\n")
     result = load_csv(path)
@@ -107,9 +102,7 @@ def test_load_tab(tmp_path: Path) -> None:
 
 
 def test_load_cp1252_fallback(tmp_path: Path) -> None:
-    path = write_bytes(
-        tmp_path, "cp1252.csv", "Name;Ort\nMüller;Köln\n".encode("cp1252")
-    )
+    path = write_bytes(tmp_path, "cp1252.csv", "Name;Ort\nMüller;Köln\n".encode("cp1252"))
     result = load_csv(path)
     assert result.frame.to_dicts() == [{"Name": "Müller", "Ort": "Köln"}]
     assert result.encoding.encoding == "cp1252"
@@ -128,9 +121,7 @@ def test_load_short_and_long_rows(tmp_path: Path) -> None:
 
 def test_load_unbalanced_quotes_reads_without_quoting(tmp_path: Path) -> None:
     # SAP-Export mit abgeschnittenem Text: das schließende Anführungszeichen fehlt.
-    path = write_text(
-        tmp_path, "sap.csv", 'a|b|c\n1|"abgeschnitten|x\n2|ok|y\n3|u|v|w\n'
-    )
+    path = write_text(tmp_path, "sap.csv", 'a|b|c\n1|"abgeschnitten|x\n2|ok|y\n3|u|v|w\n')
     result = load_csv(path)
     assert result.frame.to_dicts() == [
         {"a": "1", "b": '"abgeschnitten', "c": "x"},

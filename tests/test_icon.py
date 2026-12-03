@@ -47,9 +47,7 @@ def test_icon_is_loadable(app: QApplication) -> None:
 
 
 def test_icon_matches_generator(app: QApplication) -> None:
-    spec = util.spec_from_file_location(
-        "make_icon", Path(__file__).resolve().parents[1] / "tools" / "make_icon.py"
-    )
+    spec = util.spec_from_file_location("make_icon", Path(__file__).resolve().parents[1] / "tools" / "make_icon.py")
     assert spec is not None and spec.loader is not None
     module = util.module_from_spec(spec)
     spec.loader.exec_module(module)

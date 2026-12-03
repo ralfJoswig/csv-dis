@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtWidgets import QApplication, QLabel, QSplashScreen
+from PyQt6.QtWidgets import QApplication, QSplashScreen
 
 from csv_dis import __version__
 from csv_dis.splash import (
@@ -50,9 +50,7 @@ def test_click_does_not_close_splash(app: QApplication) -> None:
     QTest.qWait(50)
     assert splash.isVisible() is True
 
-    QTest.mouseClick(
-        splash, Qt.MouseButton.LeftButton, pos=QPoint(10, 10)
-    )
+    QTest.mouseClick(splash, Qt.MouseButton.LeftButton, pos=QPoint(10, 10))
     QTest.qWait(50)
 
     assert splash.isVisible() is True

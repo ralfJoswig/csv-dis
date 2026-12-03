@@ -16,6 +16,7 @@ dependencies = [
 dev = [
     "pytest>=8",
     "pyinstaller>=6",
+    "ruff>=0.6",
 ]
 
 [project.scripts]
@@ -33,3 +34,14 @@ csv_dis = ["assets/*.ico"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Qt-Idiom: parent: QModelIndex = QModelIndex() in Model-Overrides
+extend-immutable-calls = ["PyQt6.QtCore.QModelIndex"]

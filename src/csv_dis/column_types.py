@@ -6,13 +6,12 @@ immer der Originaltext.
 
 from __future__ import annotations
 
-import re
-from enum import Enum
+from enum import StrEnum
 
 import polars as pl
 
 
-class ColumnType(str, Enum):
+class ColumnType(StrEnum):
     NUMBER = "number"
     DATE = "date"
     TEXT = "text"
@@ -38,10 +37,7 @@ def column_type_label(column_type: ColumnType) -> str:
 
 def detect_column_types(frame: pl.DataFrame) -> dict[str, ColumnType]:
     """Bestimmt pro Spalte den Typ aus allen nicht leeren Werten."""
-    return {
-        name: detect_column_type(frame.get_column(name))
-        for name in frame.columns
-    }
+    return {name: detect_column_type(frame.get_column(name)) for name in frame.columns}
 
 
 def detect_column_type(values: pl.Series) -> ColumnType:
@@ -63,9 +59,7 @@ def _all_match(values: pl.Series, pattern: str) -> bool:
 
 def _dates_are_valid(values: pl.Series) -> bool:
     """Prüft zusätzlich zum Muster, ob Kalenderdatum und Uhrzeit existieren."""
-    dates = values.str.slice(0, 10).str.strptime(
-        pl.Date, "%Y-%m-%d", strict=False
-    )
+    dates = values.str.slice(0, 10).str.strptime(pl.Date, "%Y-%m-%d", strict=False)
     if dates.null_count():
         return False
 

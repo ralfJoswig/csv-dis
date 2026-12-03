@@ -21,10 +21,7 @@ def app() -> QApplication:
 def window(app: QApplication, tmp_path: Path) -> MainWindow:
     path = tmp_path / "daten.csv"
     path.write_text(
-        "name;ort;preis\n"
-        "Apfel;Berlin;1\n"
-        "Birne;München;2\n"
-        "Äpfel;Berlin;3\n",
+        "name;ort;preis\nApfel;Berlin;1\nBirne;München;2\nÄpfel;Berlin;3\n",
         encoding="utf-8",
     )
     window = MainWindow()
@@ -46,9 +43,7 @@ def _settle() -> None:
 def test_search_bar_is_present_and_enabled(window: MainWindow) -> None:
     assert window.search_bar.isHidden() is False
     assert window.search_bar.isEnabled() is True
-    assert window.search_bar.edit.placeholderText() == (
-        "Sichtbare Spalten durchsuchen…"
-    )
+    assert window.search_bar.edit.placeholderText() == ("Sichtbare Spalten durchsuchen…")
 
 
 def test_search_bar_is_disabled_without_file(app: QApplication) -> None:
@@ -84,14 +79,10 @@ def test_hit_text_stays_readable(window: MainWindow) -> None:
     _settle()
 
     model = window.table.model()
-    foreground = model.data(
-        model.index(0, 1), Qt.ItemDataRole.ForegroundRole
-    )
+    foreground = model.data(model.index(0, 1), Qt.ItemDataRole.ForegroundRole)
     assert foreground is not None
     assert foreground.color().lightness() < 100
-    assert model.data(
-        model.index(1, 1), Qt.ItemDataRole.ForegroundRole
-    ) is None
+    assert model.data(model.index(1, 1), Qt.ItemDataRole.ForegroundRole) is None
 
 
 def test_terms_may_span_columns(window: MainWindow) -> None:
@@ -242,9 +233,7 @@ def test_ctrl_f_focuses_search(window: MainWindow) -> None:
     window.activateWindow()
     QTest.qWait(50)
 
-    QTest.keyClick(
-        window, Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier
-    )
+    QTest.keyClick(window, Qt.Key.Key_F, Qt.KeyboardModifier.ControlModifier)
     QTest.qWait(50)
 
     assert window.search_bar.edit.hasFocus() is True
